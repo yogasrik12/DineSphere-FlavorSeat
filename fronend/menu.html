@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Food Online in Coimbatore</title>
+    <style>
+        :root {
+            --primary-color: #ff6b6b;
+            --dark-color: #2f3542;
+            --light-color: #f1f2f6;
+            --text-color: #2f3542;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: var(--dark-color);
+            margin-bottom: 2rem;
+        }
+        
+        .search-container {
+            background: white;
+            border-radius: 50px;
+            padding: 1rem 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .search-container input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 1.1rem;
+            padding: 0.5rem;
+        }
+        
+        .search-container input::placeholder {
+            color: #aaa;
+            font-style: italic;
+        }
+        
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+        
+        .category-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .category-image {
+            height: 150px;
+            background-color: #ddd;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .category-info {
+            padding: 1.5rem;
+        }
+        
+        .category-info h3 {
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            h2 {
+                font-size: 1.2rem;
+            }
+            
+            .categories {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>FUSION BITES</h1>
+            <h2>DELICIOUS FOOD ORDER</h2>
+        </header>
+        
+        <form id="searchForm" class="search-container">
+            <input type="text" id="searchInput" placeholder="What's on your mind?" autocomplete="off">
+        </form>
+        
+        <!-- Categories would be populated dynamically in a real app -->
+        <div class="categories">
+            <div class="category-card" onclick="window.location.href='menu.html'">
+                <div class="category-image" style="background-image: url('ber.jpg')"></div>
+                <div class="category-info">
+                    <h3>Burgers</h3>
+                    <p>Juicy, delicious burgers</p>
+                </div>
+            </div>
+            
+            <div class="category-card" onclick="window.location.href='menu.html'">
+                <div class="category-image" style="background-image: url('pizza.jpg')"></div>
+                <div class="category-info">
+                    <h3>Pizza</h3>
+                    <p>Hot and cheesy</p>
+                </div>
+            </div>
+            
+            <div class="category-card" onclick="window.location.href='menu.html'">
+                <div class="category-image" style="background-image: url('briyani.jpg')"></div>
+                <div class="category-info">
+                    <h3>Biryani</h3>
+                    <p>Fragrant and flavorful</p>
+                </div>
+            </div>
+            
+            <div class="category-card" onclick="window.location.href='menu.html'">
+                <div class="category-image" style="background-image: url('download.jpg')"></div>
+                <div class="category-info">
+                    <h3>Desserts</h3>
+                    <p>Sweet treats</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            window.location.href = 'select.html';
+        });
+
+        // Optional: Add click handlers to all category cards
+        document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('click', function() {
+                window.location.href = 'select.html';
+            });
+        });
+    </script>
+</body>
+</html>

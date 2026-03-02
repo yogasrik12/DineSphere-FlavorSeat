@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rewards & Interactive Features | Gourmet Haven</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #e63946;
+            --secondary: #f4a261;
+            --accent: #2a9d8f;
+            --dark: #264653;
+            --light: #f8f9fa;
+            --gold: #ffd166;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(90deg, var(--dark), var(--accent));
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .points-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--gold);
+            color: var(--dark);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .points-badge i {
+            margin-right: 8px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-top: 5px solid var(--accent);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .feature-card.loyalty {
+            border-top-color: var(--primary);
+        }
+
+        .feature-card.quiz {
+            border-top-color: var(--secondary);
+        }
+
+        .feature-card.table-map {
+            border-top-color: var(--accent);
+        }
+
+        .feature-card h2 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-card h2 i {
+            color: inherit;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            width: 65%;
+            position: relative;
+            transition: width 1s ease;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .rewards-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .reward-item {
+            background: #f8f9fa;
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .reward-item:hover {
+            border-color: var(--accent);
+            background: #e8f4f3;
+        }
+
+        .reward-item.redeemed {
+            border-color: var(--secondary);
+            background: #fff8e1;
+            opacity: 0.7;
+        }
+
+        .reward-item .points {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin: 10px 0;
+        }
+
+        .quiz-container {
+            margin: 20px 0;
+        }
+
+        .quiz-question {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            background: #f0f0f0;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            background: #e0e0e0;
+            transform: translateX(5px);
+        }
+
+        .quiz-option.selected {
+            background: var(--accent);
+            color: white;
+        }
+
+        .quiz-option.correct {
+            background: #4caf50;
+            color: white;
+        }
+
+        .quiz-option.incorrect {
+            background: #f44336;
+            color: white;
+        }
+
+        .quiz-result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #e8f5e9;
+            text-align: center;
+            display: none;
+        }
+
+        .table-map-container {
+            margin: 20px 0;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        .restaurant-layout {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 10px;
+            height: 300px;
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .table {
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #ddd;
+            position: relative;
+        }
+
+        .table:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .table.available {
+            background: #e8f5e9;
+            border-color: #4caf50;
+        }
+
+        .table.reserved {
+            background: #ffebee;
+            border-color: #f44336;
+            cursor: not-allowed;
+        }
+
+        .table.selected {
+            background: var(--accent);
+            color: white;
+            border-color: var(--dark);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(42, 157, 143, 0.5);
+        }
+
+        .table.window {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .table i {
+            font-size: 1.5rem;
+        }
+
+        .table-details {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .table-details h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .btn {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(230, 57, 70, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 20px rgba(38, 70, 83, 0.2);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+        }
+
+        .btn-accent:hover {
+            box-shadow: 0 10px 20px rgba(42, 157, 143, 0.2);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transform: translateX(150%);
+            transition: transform 0.5s ease;
+            border-left: 5px solid var(--accent);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification i {
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+
+        .notification.success {
+            border-left-color: #4caf50;
+        }
+
+        .notification.success i {
+            color: #4caf50;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .restaurant-layout {
+                grid-template-columns: repeat(3, 1fr);
+                grid-template-rows: repeat(7, 1fr);
+                height: 400px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .points-badge {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-top: 15px;
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-crown"></i> Gourmet Rewards</h1>
+            <p>Earn points, play games, and choose your perfect table for an enhanced dining experience!</p>
+            <div class="points-badge" id="pointsBadge">
+                <i class="fas fa-coins"></i> <span id="pointsValue">1,250</span> Points
+            </div>
+        </header>
+
+        <div class="features-grid">
+            <!-- Loyalty & Rewards Card -->
+            <div class="feature-card loyalty">
+                <h2><i class="fas fa-award"></i> Loyalty & Rewards</h2>
+                <p>Earn 10 points for every $1 spent. Redeem your points for amazing rewards!</p>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p>Next reward at <strong>1,500 points</strong> (250 points to go!)</p>
+                
+                <h3>Available Rewards:</h3>
+                <div class="rewards-list" id="rewardsList">
+                    <!-- Rewards will be populated by JavaScript -->
+                </div>
+                
+                <button class="btn" id="redeemBtn" onclick="showRedeemOptions()">
+                    <i class="fas fa-gift"></i> Redeem Points
+                </button>
+            </div>
+
+            <!-- Food Quiz Card -->
+            <div class="feature-card quiz">
+                <h2><i class="fas fa-question-circle"></i> Food Quiz Challenge</h2>
+                <p>Test your food knowledge! Complete the quiz to unlock secret dishes or get discounts.</p>
+                
+                <div class="quiz-container" id="quizContainer">
+                    <!-- Quiz will be populated by JavaScript -->
+                </div>
+                
+                <div class="quiz-result" id="quizResult">
+                    <!-- Result will be shown here -->
+                </div>
+                
+                <button class="btn btn-accent" id="startQuizBtn" onclick="startQuiz()">
+                    <i class="fas fa-play"></i> Start Quiz Challenge
+                </button>
+            </div>
+
+            <!-- Interactive Table Map Card -->
+            <div class="feature-card table-map">
+                <h2><i class="fas fa-chair"></i> Interactive Table Map</h2>
+                <p>Choose your exact seat from our restaurant map. Select a table to see details and reserve.</p>
+                
+                <div class="table-map-container">
+                    <div class="restaurant-layout" id="restaurantLayout">
+                        <!-- Tables will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="table-details" id="tableDetails">
+                    <h3>Table Details</h3>
+                    <p><strong>Table:</strong> <span id="tableNumber">-</span></p>
+                    <p><strong>Seats:</strong> <span id="tableSeats">-</span></p>
+                    <p><strong>Location:</strong> <span id="tableLocation">-</span></p>
+                    <p><strong>Status:</strong> <span id="tableStatus">-</span></p>
+                    <button class="btn btn-secondary" id="reserveTableBtn" onclick="reserveTable()">
+                        <i class="fas fa-calendar-check"></i> Reserve This Table
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification -->
+        <div class="notification" id="notification">
+            <i class="fas fa-check-circle"></i>
+            <div>
+                <strong id="notificationTitle">Success!</strong>
+                <p id="notificationMessage">Your action was completed successfully.</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 Gourmet Haven Restaurant. All rights reserved.</p>
+            <p>Rewards and points are subject to terms and conditions.</p>
+        </footer>
+    </div>
+
+    <script>
+        // User data
+        const userData = {
+            points: 1250,
+            level: "Gold Member",
+            quizCompleted: false,
+            tablesReserved: []
+        };
+
+        // Rewards data
+        const rewards = [
+            { id: 1, name: "10% Off Meal", points: 500, description: "Get 10% off your total bill", redeemed: false },
+            { id: 2, name: "Free Appetizer", points: 750, description: "Complimentary starter of your choice", redeemed: false },
+            { id: 3, name: "Free Dessert", points: 1000, description: "Sweet treat on us!", redeemed: true },
+            { id: 4, name: "25% Off Entire Bill", points: 1500, description: "Quarter off your total dining experience", redeemed: false },
+            { id: 5, name: "Chef's Special Meal", points: 2000, description: "Exclusive chef-curated tasting menu", redeemed: false }
+        ];
+
+        // Quiz questions
+        const quizQuestions = [
+            {
+                question: "Which of these is a French cheese?",
+                options: ["Cheddar", "Brie", "Mozzarella", "Feta"],
+                correct: 1
+            },
+            {
+                question: "What is the main ingredient in traditional hummus?",
+                options: ["Lentils", "Chickpeas", "Black Beans", "Peas"],
+                correct: 1
+            },
+            {
+                question: "Which spice gives curry its yellow color?",
+                options: ["Paprika", "Cumin", "Turmeric", "Coriander"],
+                correct: 2
+            },
+            {
+                question: "What is the primary ingredient in sushi?",
+                options: ["Raw Fish", "Seaweed", "Rice", "Soy Sauce"],
+                correct: 2
+            }
+        ];
+
+        // Table data
+        const tables = [
+            { id: 1, seats: 2, location: "Window", status: "available", type: "window" },
+            { id: 2, seats: 4, location: "Center", status: "available", type: "standard" },
+            { id: 3, seats: 6, location: "Private Corner", status: "reserved", type: "booth" },
+            { id: 4, seats: 2, location: "Window", status: "available", type: "window" },
+            { id: 5, seats: 4, location: "Center", status: "available", type: "standard" },
+            { id: 6, seats: 8, location: "Private Room", status: "available", type: "vip" },
+            { id: 7, seats: 4, location: "Center", status: "reserved", type: "standard" },
+            { id: 8, seats: 2, location: "Window", status: "available", type: "window" },
+            { id: 9, seats: 4, location: "Center", status: "available", type: "standard" },
+            { id: 10, seats: 6, location: "Private Corner", status: "available", type: "booth" },
+            { id: 11, seats: 2, location: "Window", status: "reserved", type: "window" },
+            { id: 12, seats: 4, location: "Center", status: "available", type: "standard" }
+        ];
+
+        // DOM elements
+        const pointsValue = document.getElementById('pointsValue');
+        const progressFill = document.getElementById('progressFill');
+        const rewardsList = document.getElementById('rewardsList');
+        const quizContainer = document.getElementById('quizContainer');
+        const quizResult = document.getElementById('quizResult');
+        const restaurantLayout = document.getElementById('restaurantLayout');
+        const tableDetails = document.getElementById('tableDetails');
+        const notification = document.getElementById('notification');
+
+        // Current quiz state
+        let currentQuestion = 0;
+        let quizScore = 0;
+        let quizStarted = false;
+        let selectedTable = null;
+
+        // Initialize the page
+        function initPage() {
+            updatePointsDisplay();
+            renderRewards();
+            renderTables();
+            
+            // Calculate progress bar width
+            const progressPercentage = Math.min((userData.points / 1500) * 100, 100);
+            progressFill.style.width = `${progressPercentage}%`;
+        }
+
+        // Update points display
+        function updatePointsDisplay() {
+            pointsValue.textContent = userData.points.toLocaleString();
+        }
+
+        // Render rewards
+        function renderRewards() {
+            rewardsList.innerHTML = '';
+            
+            rewards.forEach(reward => {
+                const canAfford = userData.points >= reward.points;
+                const isRedeemed = reward.redeemed;
+                
+                const rewardElement = document.createElement('div');
+                rewardElement.className = `reward-item ${isRedeemed ? 'redeemed' : ''}`;
+                rewardElement.innerHTML = `
+                    <h4>${reward.name}</h4>
+                    <div class="points">${reward.points} pts</div>
+                    <p>${reward.description}</p>
+                    ${isRedeemed ? '<small><i class="fas fa-check"></i> Redeemed</small>' : ''}
+                `;
+                
+                if (!isRedeemed) {
+                    rewardElement.onclick = () => redeemReward(reward);
+                    if (canAfford) {
+                        rewardElement.style.cursor = 'pointer';
+                        rewardElement.style.borderStyle = 'solid';
+                        rewardElement.style.borderColor = '#4caf50';
+                    } else {
+                        rewardElement.style.opacity = '0.6';
+                        rewardElement.style.cursor = 'not-allowed';
+                    }
+                }
+                
+                rewardsList.appendChild(rewardElement);
+            });
+        }
+
+        // Redeem a reward
+        function redeemReward(reward) {
+            if (userData.points < reward.points) {
+                showNotification('Not enough points', `You need ${reward.points - userData.points} more points to redeem this reward.`, 'error');
+                return;
+            }
+            
+            if (reward.redeemed) {
+                showNotification('Already redeemed', 'You have already redeemed this reward.', 'error');
+                return;
+            }
+            
+            userData.points -= reward.points;
+            reward.redeemed = true;
+            
+            updatePointsDisplay();
+            renderRewards();
+            showNotification('Reward Redeemed!', `You've successfully redeemed "${reward.name}"! Your code: GH${Date.now().toString().slice(-6)}`, 'success');
+        }
+
+        // Show redeem options
+        function showRedeemOptions() {
+            showNotification('Redeem Points', 'Select a reward from the list above. Click on any available reward to redeem it.', 'info');
+        }
+
+        // Start the quiz
+        function startQuiz() {
+            if (quizStarted) return;
+            
+            quizStarted = true;
+            currentQuestion = 0;
+            quizScore = 0;
+            
+            const startBtn = document.getElementById('startQuizBtn');
+            startBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Restart Quiz';
+            startBtn.onclick = () => restartQuiz();
+            
+            loadQuestion();
+        }
+
+        // Restart the quiz
+        function restartQuiz() {
+            quizStarted = false;
+            quizResult.style.display = 'none';
+            startQuiz();
+        }
+
+        // Load a quiz question
+        function loadQuestion() {
+            if (currentQuestion >= quizQuestions.length) {
+                endQuiz();
+                return;
+            }
+            
+            const question = quizQuestions[currentQuestion];
+            
+            let optionsHtml = '';
+            question.options.forEach((option, index) => {
+                optionsHtml += `
+                    <div class="quiz-option" onclick="selectAnswer(${index})">
+                        ${option}
+                    </div>
+                `;
+            });
+            
+            quizContainer.innerHTML = `
+                <div class="quiz-question">${currentQuestion + 1}. ${question.question}</div>
+                <div class="quiz-options">
+                    ${optionsHtml}
+                </div>
+                <button class="btn btn-accent" onclick="submitAnswer()" style="margin-top: 15px;">
+                    <i class="fas fa-paper-plane"></i> Submit Answer
+                </button>
+            `;
+        }
+
+        // Select an answer
+        let selectedAnswer = null;
+        function selectAnswer(index) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(option => option.classList.remove('selected'));
+            options[index].classList.add('selected');
+            selectedAnswer = index;
+        }
+
+        // Submit answer
+        function submitAnswer() {
+            if (selectedAnswer === null) {
+                showNotification('Select an answer', 'Please select an answer before submitting.', 'error');
+                return;
+            }
+            
+            const question = quizQuestions[currentQuestion];
+            const options = document.querySelectorAll('.quiz-option');
+            
+            // Show correct/incorrect
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedAnswer && index !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Check if correct
+            if (selectedAnswer === question.correct) {
+                quizScore++;
+            }
+            
+            // Move to next question after a delay
+            setTimeout(() => {
+                currentQuestion++;
+                selectedAnswer = null;
+                loadQuestion();
+            }, 2000);
+        }
+
+        // End the quiz
+        function endQuiz() {
+            const percentage = (quizScore / quizQuestions.length) * 100;
+            
+            let reward = 0;
+            let message = '';
+            
+            if (percentage === 100) {
+                reward = 100;
+                message = 'Perfect score! You unlocked a secret dish: "Truffle Infused Risotto"!';
+            } else if (percentage >= 75) {
+                reward = 50;
+                message = 'Great job! You earned a 15% discount on your next order!';
+            } else if (percentage >= 50) {
+                reward = 25;
+                message = 'Good effort! You earned 10% off any appetizer.';
+            } else {
+                message = 'Thanks for playing! Try again for better rewards.';
+            }
+            
+            // Add reward points if any
+            if (reward > 0) {
+                userData.points += reward;
+                updatePointsDisplay();
+                message += ` Also earned ${reward} bonus points!`;
+            }
+            
+            quizContainer.innerHTML = `<p>Quiz completed! Click restart to play again.</p>`;
+            quizResult.innerHTML = `
+                <h3>Your Score: ${quizScore}/${quizQuestions.length} (${percentage.toFixed(0)}%)</h3>
+                <p>${message}</p>
+            `;
+            quizResult.style.display = 'block';
+            
+            showNotification('Quiz Complete!', message, 'success');
+        }
+
+        // Render tables
+        function renderTables() {
+            restaurantLayout.innerHTML = '';
+            
+            tables.forEach(table => {
+                const tableElement = document.createElement('div');
+                tableElement.className = `table ${table.status} ${table.type}`;
+                tableElement.dataset.id = table.id;
+                
+                // Set different icons based on table type
+                let icon = 'fa-utensils';
+                if (table.type === 'window') icon = 'fa-sun';
+                if (table.type === 'booth') icon = 'fa-couch';
+                if (table.type === 'vip') icon = 'fa-crown';
+                
+                tableElement.innerHTML = `<i class="fas ${icon}"></i>`;
+                
+                // Add seat indicator
+                const seatIndicator = document.createElement('div');
+                seatIndicator.style.position = 'absolute';
+                seatIndicator.style.bottom = '5px';
+                seatIndicator.style.right = '5px';
+                seatIndicator.style.background = '#333';
+                seatIndicator.style.color = 'white';
+                seatIndicator.style.borderRadius = '50%';
+                seatIndicator.style.width = '20px';
+                seatIndicator.style.height = '20px';
+                seatIndicator.style.fontSize = '0.7rem';
+                seatIndicator.style.display = 'flex';
+                seatIndicator.style.alignItems = 'center';
+                seatIndicator.style.justifyContent = 'center';
+                seatIndicator.textContent = table.seats;
+                tableElement.appendChild(seatIndicator);
+                
+                // Add table number
+                const tableNumber = document.createElement('div');
+                tableNumber.style.position = 'absolute';
+                tableNumber.style.top = '5px';
+                tableNumber.style.left = '5px';
+                tableNumber.style.fontWeight = 'bold';
+                tableNumber.style.fontSize = '0.9rem';
+                tableNumber.textContent = table.id;
+                tableElement.appendChild(tableNumber);
+                
+                // Add click event
+                if (table.status === 'available') {
+                    tableElement.onclick = () => selectTable(table.id);
+                }
+                
+                restaurantLayout.appendChild(tableElement);
+            });
+        }
+
+        // Select a table
+        function selectTable(tableId) {
+            const table = tables.find(t => t.id === tableId);
+            if (!table || table.status !== 'available') return;
+            
+            // Deselect previous table
+            if (selectedTable) {
+                const prevTable = document.querySelector(`.table[data-id="${selectedTable}"]`);
+                if (prevTable) prevTable.classList.remove('selected');
+            }
+            
+            // Select new table
+            selectedTable = tableId;
+            const tableElement = document.querySelector(`.table[data-id="${tableId}"]`);
+            tableElement.classList.add('selected');
+            
+            // Show table details
+            document.getElementById('tableNumber').textContent = table.id;
+            document.getElementById('tableSeats').textContent = table.seats;
+            document.getElementById('tableLocation').textContent = table.location;
+            document.getElementById('tableStatus').textContent = table.status.charAt(0).toUpperCase() + table.status.slice(1);
+            
+            tableDetails.style.display = 'block';
+        }
+
+        // Reserve a table
+        function reserveTable() {
+            if (!selectedTable) {
+                showNotification('Select a table', 'Please select a table first.', 'error');
+                return;
+            }
+            
+            const table = tables.find(t => t.id === selectedTable);
+            if (table.status !== 'available') {
+                showNotification('Table unavailable', 'This table is no longer available.', 'error');
+                return;
+            }
+            
+            // Update table status
+            table.status = 'reserved';
+            userData.tablesReserved.push(table.id);
+            
+            // Add points for reservation
+            userData.points += 50;
+            updatePointsDisplay();
+            
+            // Update UI
+            const tableElement = document.querySelector(`.table[data-id="${selectedTable}"]`);
+            tableElement.classList.remove('selected', 'available');
+            tableElement.classList.add('reserved');
+            tableElement.onclick = null;
+            
+            document.getElementById('tableStatus').textContent = 'Reserved';
+            
+            showNotification('Table Reserved!', `Table ${selectedTable} has been reserved! You earned 50 bonus points.`, 'success');
+            
+            // Reset selection
+            selectedTable = null;
+            tableDetails.style.display = 'none';
+        }
+
+        // Show notification
+        function showNotification(title, message, type = 'info') {
+            const titleEl = document.getElementById('notificationTitle');
+            const messageEl = document.getElementById('notificationMessage');
+            
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            
+            notification.className = 'notification';
+            if (type === 'success') {
+                notification.classList.add('success');
+                notification.querySelector('i').className = 'fas fa-check-circle';
+            } else if (type === 'error') {
+                notification.classList.add('error');
+                notification.querySelector('i').className = 'fas fa-exclamation-circle';
+            } else {
+                notification.querySelector('i').className = 'fas fa-info-circle';
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 5000);
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', initPage);
+
+        // Simulate earning points (for demo purposes)
+        function simulateOrder() {
+            const orderAmount = Math.floor(Math.random() * 100) + 20;
+            const pointsEarned = Math.floor(orderAmount * 10);
+            
+            userData.points += pointsEarned;
+            updatePointsDisplay();
+            
+            showNotification('Order Completed!', `You earned ${pointsEarned} points from your $${orderAmount} order.`, 'success');
+        }
+        function demoActions() {
+        
+        }
+    </script>
+</body>
+</html>

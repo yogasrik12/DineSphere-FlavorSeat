@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Menu - Dietary Filters</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #c62828;
+            --primary-dark: #8e0000;
+            --primary-light: #ff5f52;
+            --secondary: #f9a825;
+            --dark: #333;
+            --light: #f5f5f5;
+            --gray: #757575;
+            --white: #ffffff;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .filters {
+            background-color: var(--white);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            justify-content: center;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .filter-label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .filter-options {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            background-color: var(--light);
+            transition: var(--transition);
+        }
+        
+        .filter-option:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .filter-option.active {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+        
+        .filter-option input {
+            display: none;
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .dish-card {
+            background-color: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .dish-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dish-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .dish-content {
+            padding: 1.5rem;
+        }
+        
+        .dish-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .dish-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .dish-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .dish-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .tag {
+            padding: 0.3rem 0.7rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .tag.vegan {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .tag.gluten-free {
+            background-color: #2196f3;
+            color: white;
+        }
+        
+        .tag.low-carb {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .dish-allergens {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+        
+        .allergen-label {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .no-dishes {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            background-color: var(--white);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        
+        .no-dishes i {
+            font-size: 3rem;
+            color: var(--gray);
+            margin-bottom: 1rem;
+        }
+        
+        .no-dishes p {
+            font-size: 1.2rem;
+            color: var(--gray);
+        }
+        
+        @media (max-width: 768px) {
+            .filters {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .filter-group {
+                width: 100%;
+            }
+            
+            .filter-options {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Our Restaurant Menu</h1>
+            <p class="subtitle">Filter by dietary preferences to find your perfect meal</p>
+        </header>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <div class="filter-label">Dietary Preferences</div>
+                <div class="filter-options">
+                    <div class="filter-option" data-filter="vegan">
+                        <input type="checkbox" id="vegan">
+                        <i class="fas fa-leaf"></i>
+                        <span>Vegan</span>
+                    </div>
+                    <div class="filter-option" data-filter="glutenFree">
+                        <input type="checkbox" id="glutenFree">
+                        <i class="fas fa-bread-slice"></i>
+                        <span>Gluten-Free</span>
+                    </div>
+                    <div class="filter-option" data-filter="lowCarb">
+                        <input type="checkbox" id="lowCarb">
+                        <i class="fas fa-weight"></i>
+                        <span>Low-Carb</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="menu-grid" id="menu"></div>
+    </div>
+
+    <script>
+const menuDiv = document.getElementById("menu");
+const filterOptions = document.querySelectorAll(".filter-option");
+
+function fetchDishes() {
+    const vegan = document.getElementById("vegan").checked;
+    const glutenFree = document.getElementById("glutenFree").checked;
+    const lowCarb = document.getElementById("lowCarb").checked;
+
+    // Fetch from backend API
+    fetch(`http://localhost:3000/api/dishes?vegan=${vegan}&glutenFree=${glutenFree}&lowCarb=${lowCarb}`)
+        .then(res => res.json())
+        .then(dishes => {
+            displayDishes(dishes);
+        })
+        .catch(err => {
+            console.error("Error fetching dishes:", err);
+            menuDiv.innerHTML = `<div class="no-dishes">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>Failed to load dishes. Please try again later.</p>
+            </div>`;
+        });
+}
+
+function displayDishes(dishes) {
+    menuDiv.innerHTML = "";
+    
+    if (dishes.length === 0) {
+        menuDiv.innerHTML = `
+            <div class="no-dishes">
+                <i class="fas fa-search"></i>
+                <p>No dishes found matching your filters.</p>
+            </div>
+        `;
+    } else {
+        dishes.forEach(dish => {
+            const card = document.createElement("div");
+            card.classList.add("dish-card");
+            card.innerHTML = `
+    <img src="${dish.image}" alt="${dish.name}" class="dish-image">
+    <div class="dish-content">
+        <div class="dish-header">
+            <div class="dish-name">${dish.name}</div>
+            <div class="dish-price">₹${dish.price}</div>
+        </div>
+        <div class="dish-tags">
+            ${dish.vegan ? '<span class="tag vegan"><i class="fas fa-leaf"></i> Vegan</span>' : ''}
+            ${dish.glutenFree ? '<span class="tag gluten-free"><i class="fas fa-bread-slice"></i> Gluten-Free</span>' : ''}
+            ${dish.lowCarb ? '<span class="tag low-carb"><i class="fas fa-weight"></i> Low-Carb</span>' : ''}
+        </div>
+        <div class="dish-allergens">
+            <span class="allergen-label">Allergens:</span> ${dish.allergens.length > 0 ? dish.allergens.join(", ") : "None"}
+        </div>
+    </div>
+`;
+
+            menuDiv.appendChild(card);
+        });
+    }
+}
+
+// Toggle filter options and fetch dishes dynamically
+filterOptions.forEach(option => {
+    option.addEventListener("click", function() {
+        const checkbox = this.querySelector("input");
+        checkbox.checked = !checkbox.checked;
+        this.classList.toggle("active", checkbox.checked);
+        fetchDishes();
+    });
+});
+
+// Initial fetch
+fetchDishes();
+</script>
+
+</body>
+</html>

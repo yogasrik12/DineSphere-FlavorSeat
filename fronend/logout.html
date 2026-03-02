@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logout</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Logging Out</h1>
+    </header>
+    <section>
+        <p>Please wait while we log you out...</p>
+    </section>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Clear user session data
+            localStorage.removeItem("token");
+
+            // Redirect to login page after a short delay
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

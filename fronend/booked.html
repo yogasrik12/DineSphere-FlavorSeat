@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Table Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #e74c3c;
+            --secondary: #c0392b;
+            --accent: #2ecc71;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .date-filter {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-size: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        .filter-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        select, .btn-add, input[type="date"], input[type="time"] {
+            padding: 10px 15px;
+            border-radius: 30px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .btn-add {
+            background: var(--accent);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-add:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        .booking-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .booking-table thead {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .booking-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .booking-table tbody tr {
+            border-bottom: 1px solid #e9ecef;
+            transition: all 0.2s ease;
+        }
+        
+        .booking-table tbody tr:last-child {
+            border-bottom: none;
+        }
+        
+        .booking-table tbody tr:hover {
+            background-color: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .booking-table td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+        
+        .customer-name {
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+        
+        .customer-contact {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .party-size {
+            display: inline-block;
+            padding: 4px 8px;
+            background-color: #e9f7ef;
+            color: var(--accent);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .confirmed {
+            background-color: #e6f7ee;
+            color: #28a745;
+        }
+        
+        .pending {
+            background-color: #fff8e6;
+            color: #ffc107;
+        }
+        
+        .cancelled {
+            background-color: #fdecea;
+            color: #dc3545;
+        }
+        
+        .seated {
+            background-color: #e6f0ff;
+            color: #007bff;
+        }
+        
+        .action-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            margin-right: 5px;
+        }
+        
+        .btn-confirm {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .btn-cancel {
+            background-color: var(--gray);
+            color: white;
+        }
+        
+        .btn-seated {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .action-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 10px;
+        }
+        
+        .page-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: white;
+            color: var(--dark);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .page-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .page-btn:hover:not(.active) {
+            background: #f0f0f0;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .btn-cancel {
+            background: #f0f0f0;
+        }
+        
+        .btn-submit {
+            background: var(--primary);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .booking-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .date-filter {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-utensils"></i> Restaurant Table Booking</h1>
+            <p class="subtitle">Manage your restaurant reservations</p>
+        </header>
+        
+        <div class="controls">
+            <div class="date-filter">
+                <input type="date" id="date-filter" value="">
+                <input type="time" id="time-filter" value="">
+            </div>
+            
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search reservations..." id="search-input">
+            </div>
+            
+            <div class="filter-controls">
+                <select id="status-filter">
+                    <option value="">All Statuses</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Seated">Seated</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+                
+                <button class="btn-add" id="add-booking-btn">
+                    <i class="fas fa-plus"></i> New Booking
+                </button>
+            </div>
+        </div>
+        
+        <table class="booking-table" id="bookings-table">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Date & Time</th>
+                    <th>Party Size</th>
+                    <th>Table</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="customer-name">Sakthi preethika</div>
+                        <div class="customer-contact">sakthi@gmail.com · (555) 123-4567</div>
+                    </td>
+                    <td>Today, 7:30 PM</td>
+                    <td><span class="party-size">4 people</span></td>
+                    <td>Table 5</td>
+                    <td><span class="status confirmed">Confirmed</span></td>
+                    <td>
+                        <button class="action-btn btn-seated"><i class="fas fa-chair"></i> Seated</button>
+                        <button class="action-btn btn-cancel"><i class="fas fa-times"></i> Cancel</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="customer-name">sowmithra</div>
+                        <div class="customer-contact">sowmi@gmail.com · (555) 987-6543</div>
+                    </td>
+                    <td>Today, 8:00 PM</td>
+                    <td><span class="party-size">2 people</span></td>
+                    <td>Table 2</td>
+                    <td><span class="status pending">Pending</span></td>
+                    <td>
+                        <button class="action-btn btn-confirm"><i class="fas fa-check"></i> Confirm</button>
+                        <button class="action-btn btn-cancel"><i class="fas fa-times"></i> Cancel</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="customer-name">Yashwanth</div>
+                        <div class="customer-contact">yashwanth.kct.ac.in · (555) 456-7890</div>
+                    </td>
+                    <td>Tomorrow, 6:00 PM</td>
+                    <td><span class="party-size">6 people</span></td>
+                    <td>Table 8</td>
+                    <td><span class="status confirmed">Confirmed</span></td>
+                    <td>
+                        <button class="action-btn btn-seated"><i class="fas fa-chair"></i> Seated</button>
+                        <button class="action-btn btn-cancel"><i class="fas fa-times"></i> Cancel</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="customer-name">Kiruthiga</div>
+                        <div class="customer-contact">kiruthu@gmail.com · (555) 234-5678</div>
+                    </td>
+                    <td>Tomorrow, 7:30 PM</td>
+                    <td><span class="party-size">3 people</span></td>
+                    <td>Table 3</td>
+                    <td><span class="status cancelled">Cancelled</span></td>
+                    <td>
+                        <button class="action-btn btn-confirm" disabled><i class="fas fa-check"></i> Confirm</button>
+                        <button class="action-btn btn-cancel" disabled><i class="fas fa-times"></i> Cancel</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="customer-name">yogasri</div>
+                        <div class="customer-contact">sri@gmail.com · (555) 345-6789</div>
+                    </td>
+                    <td>Today, 6:30 PM</td>
+                    <td><span class="party-size">5 people</span></td>
+                    <td>Table 7</td>
+                    <td><span class="status seated">Seated</span></td>
+                    <td>
+                        <button class="action-btn btn-confirm" disabled><i class="fas fa-check"></i> Confirm</button>
+                        <button class="action-btn btn-cancel"><i class="fas fa-times"></i> Cancel</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div class="pagination">
+            <button class="page-btn"><i class="fas fa-chevron-left"></i></button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+    
+    <!-- Add Booking Modal -->
+    <div class="modal" id="add-booking-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>New Table Booking</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="booking-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customer-name">Full Name</label>
+                        <input type="text" id="customer-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customer-phone">Phone Number</label>
+                        <input type="tel" id="customer-phone" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="customer-email">Email</label>
+                    <input type="email" id="customer-email">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="booking-date">Date</label>
+                        <input type="date" id="booking-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="booking-time">Time</label>
+                        <input type="time" id="booking-time" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="party-size">Party Size</label>
+                        <select id="party-size" required>
+                            <option value="">Select</option>
+                            <option value="1">1 person</option>
+                            <option value="2">2 people</option>
+                            <option value="3">3 people</option>
+                            <option value="4">4 people</option>
+                            <option value="5">5 people</option>
+                            <option value="6">6 people</option>
+                            <option value="7">7 people</option>
+                            <option value="8">8+ people</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="table-number">Table Number</label>
+                        <select id="table-number">
+                            <option value="">Auto-assign</option>
+                            <option value="1">Table 1 (2 seats)</option>
+                            <option value="2">Table 2 (2 seats)</option>
+                            <option value="3">Table 3 (4 seats)</option>
+                            <option value="4">Table 4 (4 seats)</option>
+                            <option value="5">Table 5 (4 seats)</option>
+                            <option value="6">Table 6 (6 seats)</option>
+                            <option value="7">Table 7 (6 seats)</option>
+                            <option value="8">Table 8 (8 seats)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="special-requests">Special Requests</label>
+                    <textarea id="special-requests" rows="3"></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-cancel" id="cancel-booking">Cancel</button>
+                    <button type="submit" class="btn btn-submit">Create Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const addBookingBtn = document.getElementById('add-booking-btn');
+        const addBookingModal = document.getElementById('add-booking-modal');
+        const closeModalBtn = document.querySelector('.close-btn');
+        const cancelBookingBtn = document.getElementById('cancel-booking');
+        const bookingForm = document.getElementById('booking-form');
+        const bookingsTable = document.getElementById('bookings-table');
+        const searchInput = document.getElementById('search-input');
+        const statusFilter = document.getElementById('status-filter');
+        const dateFilter = document.getElementById('date-filter');
+        const timeFilter = document.getElementById('time-filter');
+        
+        // Set default date to today
+        const today = new Date().toISOString().split('T')[0];
+        dateFilter.value = today;
+        
+        // Show modal
+        addBookingBtn.addEventListener('click', () => {
+            addBookingModal.style.display = 'flex';
+        });
+        
+        // Close modal
+        const closeModal = () => {
+            addBookingModal.style.display = 'none';
+            bookingForm.reset();
+        };
+        
+        closeModalBtn.addEventListener('click', closeModal);
+        cancelBookingBtn.addEventListener('click', closeModal);
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === addBookingModal) {
+                closeModal();
+            }
+        });
+        
+        // Add new booking
+        bookingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Get form values
+            const name = document.getElementById('customer-name').value;
+            const phone = document.getElementById('customer-phone').value;
+            const email = document.getElementById('customer-email').value;
+            const date = new Date(document.getElementById('booking-date').value);
+            const time = document.getElementById('booking-time').value;
+            const partySize = document.getElementById('party-size').value;
+            const table = document.getElementById('table-number').value || 'Auto';
+            
+            // Format date
+            const options = { weekday: 'short', month: 'short', day: 'numeric' };
+            const formattedDate = date.toLocaleDateString('en-US', options);
+            
+            // Create new table row
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>
+                    <div class="customer-name">${name}</div>
+                    <div class="customer-contact">${email} · ${phone}</div>
+                </td>
+                <td>${formattedDate}, ${time}</td>
+                <td><span class="party-size">${partySize} ${partySize === '1' ? 'person' : 'people'}</span></td>
+                <td>${table === 'Auto' ? 'Auto-assign' : 'Table ' + table}</td>
+                <td><span class="status pending">Pending</span></td>
+                <td>
+                    <button class="action-btn btn-confirm"><i class="fas fa-check"></i> Confirm</button>
+                    <button class="action-btn btn-cancel"><i class="fas fa-times"></i> Cancel</button>
+                </td>
+            `;
+            
+            // Add to table
+            bookingsTable.querySelector('tbody').appendChild(newRow);
+            
+            // Close modal and reset form
+            closeModal();
+            
+            // Show confirmation
+            alert(`Booking for ${name} has been created!`);
+        });
+        
+        // Search functionality
+        searchInput.addEventListener('input', () => {
+            const searchTerm = searchInput.value.toLowerCase();
+            const rows = bookingsTable.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const name = row.querySelector('.customer-name').textContent.toLowerCase();
+                const contact = row.querySelector('.customer-contact').textContent.toLowerCase();
+                
+                if (name.includes(searchTerm) || contact.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+        
+        // Filter functionality
+        function applyFilters() {
+            const statusValue = statusFilter.value;
+            const dateValue = dateFilter.value;
+            const timeValue = timeFilter.value;
+            const rows = bookingsTable.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const status = row.querySelector('.status').textContent;
+                const datetime = row.querySelector('td:nth-child(2)').textContent;
+                
+                const statusMatch = !statusValue || status === statusValue;
+                const dateMatch = !dateValue || datetime.includes(dateValue) || datetime.includes('Today') && dateValue === today;
+                const timeMatch = !timeValue || datetime.includes(timeValue);
+                
+                if (statusMatch && dateMatch && timeMatch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        statusFilter.addEventListener('change', applyFilters);
+        dateFilter.addEventListener('change', applyFilters);
+        timeFilter.addEventListener('input', applyFilters);
+        
+        // Action buttons functionality
+        document.addEventListener('click', function(e) {
+            // Confirm booking
+            if (e.target.closest('.btn-confirm')) {
+                const row = e.target.closest('tr');
+                const statusCell = row.querySelector('.status');
+                statusCell.textContent = 'Confirmed';
+                statusCell.className = 'status confirmed';
+                
+                const confirmBtn = row.querySelector('.btn-confirm');
+                confirmBtn.disabled = true;
+                confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirmed';
+                
+                const seatedBtn = row.querySelector('.btn-seated') || 
+                    confirmBtn.parentNode.insertBefore(
+                        document.createElement('button'), 
+                        confirmBtn.nextSibling
+                    );
+                seatedBtn.className = 'action-btn btn-seated';
+                seatedBtn.innerHTML = '<i class="fas fa-chair"></i> Seated';
+            }
+            
+            // Mark as seated
+            if (e.target.closest('.btn-seated')) {
+                const row = e.target.closest('tr');
+                const statusCell = row.querySelector('.status');
+                statusCell.textContent = 'Seated';
+                statusCell.className = 'status seated';
+                
+                e.target.disabled = true;
+                e.target.innerHTML = '<i class="fas fa-chair"></i> Seated';
+            }
+            
+            // Cancel booking
+            if (e.target.closest('.btn-cancel')) {
+                const row = e.target.closest('tr');
+                const statusCell = row.querySelector('.status');
+                statusCell.textContent = 'Cancelled';
+                statusCell.className = 'status cancelled';
+                
+                const buttons = row.querySelectorAll('.action-btn');
+                buttons.forEach(btn => btn.disabled = true);
+            }
+        });
+    </script>
+</body>
+</html>

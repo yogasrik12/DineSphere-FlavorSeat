@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing</title>
+    <style>
+        :root {
+            --primary-color: #4a6bff;
+            --secondary-color: #f8f9fa;
+            --accent-color: #ff6b6b;
+            --text-color: #333;
+            --light-text: #6c757d;
+            --success-color: #28a745;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f7ff;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1.5rem 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+        
+        section {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 0.5rem;
+            margin-top: 0;
+        }
+        
+        #order-summary {
+            background-color: var(--secondary-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        #order-summary ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        #order-summary li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        #order-summary li:last-child {
+            border-bottom: none;
+        }
+        
+        #total-amount {
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: right;
+            color: var(--primary-color);
+            margin: 1.5rem 0;
+        }
+        
+        #process-payment {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        #process-payment:hover {
+            background-color: #3a56d4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .payment-image {
+            text-align: center;
+            margin: 1rem 0;
+        }
+        
+        .payment-image img {
+            width: 120px;
+            height: auto;
+        }
+        
+        .payment-methods {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0 2rem;
+        }
+        
+        .payment-method {
+            width: 60px;
+            height: 40px;
+            object-fit: contain;
+            filter: grayscale(30%);
+            transition: all 0.3s ease;
+        }
+        
+        .payment-method:hover {
+            filter: grayscale(0%);
+            transform: scale(1.1);
+        }
+        
+        .loading {
+            text-align: center;
+            color: var(--light-text);
+        }
+        
+        .success-message {
+            color: var(--success-color);
+            text-align: center;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Billing System</h1>
+    </header>
+    <section>
+        <div class="payment-image">
+            <img src="bill.jpg" alt="Payment Icon">
+        </div>
+        
+        <h2>Order Summary</h2>
+        <div id="order-summary">
+            <p class="loading">Loading order details...</p>
+        </div>
+        <h3 id="total-amount">Total Amount: Rs. 0</h3>
+        
+        <div class="payment-methods">
+            <img src="https://cdn-icons-png.flaticon.com/512/196/196566.png" alt="Visa" class="payment-method">
+            <img src="https://cdn-icons-png.flaticon.com/512/196/196578.png" alt="Mastercard" class="payment-method">
+            <img src="https://cdn-icons-png.flaticon.com/512/888/888870.png" alt="PayPal" class="payment-method">
+            <img src="https://cdn-icons-png.flaticon.com/512/2489/2489139.png" alt="UPI" class="payment-method">
+        </div>
+        
+        <button id="process-payment">Process Payment</button>
+        <p class="success-message" id="success-message" style="display: none;"></p>
+    </section>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async function() {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                alert("Please log in first!");
+                window.location.href = "login.html";
+                return;
+            }
+
+            try {
+                // Fetch latest order from backend
+                const response = await fetch("http://localhost:3000/get-latest-order", {
+                    method: "GET",
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (!data.success) {
+                    alert("Failed to fetch order details!");
+                    return;
+                }
+
+                const orderItems = data.order.items;
+                const totalAmount = data.order.total;
+
+                let summaryHTML = "<ul>";
+                orderItems.forEach(item => {
+                    const [name, price] = item.split(' - Rs. ');
+                    summaryHTML += `
+                        <li>
+                            <span>${name}</span>
+                            <span>Rs. ${price}</span>
+                        </li>`;
+                });
+                summaryHTML += "</ul>";
+
+                document.getElementById("order-summary").innerHTML = summaryHTML;
+                document.getElementById("total-amount").innerText = `Total Amount: Rs. ${totalAmount}`;
+
+                // Process payment event listener
+                document.getElementById("process-payment").addEventListener("click", async function() {
+                    this.disabled = true;
+                    this.textContent = "Processing...";
+                    this.style.backgroundColor = "#6c757d";
+                    
+                    try {
+                        const paymentResponse = await fetch("http://localhost:3000/process-payment", {
+                            method: "POST",
+                            headers: { 
+                                "Content-Type": "application/json", 
+                                "Authorization": `Bearer ${token}`
+                            },
+                            body: JSON.stringify({ orderId: data.order._id })
+                        });
+
+                        const paymentData = await paymentResponse.json();
+                        if (paymentData.success) {
+                            document.getElementById("success-message").textContent = "Payment Successful! your Order Confirmed...";
+                            document.getElementById("success-message").style.display = "block";
+                            setTimeout(() => {
+                                window.location.href = "index.html";
+                            }, 2000);
+                        } else {
+                            alert("Payment failed: " + (paymentData.message || "Please try again."));
+                            this.disabled = false;
+                            this.textContent = "Process Payment";
+                            this.style.backgroundColor = "var(--primary-color)";
+                        }
+                    } catch (error) {
+                        console.error("Payment error:", error);
+                        alert("An error occurred during payment processing.");
+                        this.disabled = false;
+                        this.textContent = "Process Payment";
+                        this.style.backgroundColor = "var(--primary-color)";
+                    }
+                });
+
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById("order-summary").innerHTML = 
+                    '<p class="loading" style="color: var(--accent-color)">Failed to load order details. Please try again.</p>';
+            }
+        });
+    </script>
+</body>
+</html>
